@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOUNDGLUCK · COST TUZ v1.1</title>
+<title>SOUNDGLUCK · COST TUZ v1.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -664,6 +664,124 @@ input[type="number"] { text-align: right; }
   color: var(--text-muted);
   font-size: 14px;
 }
+
+/* ── 삭제 확인 모달 ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px 28px 20px;
+  width: 360px;
+  max-width: 90vw;
+  box-shadow: var(--shadow-md);
+}
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.modal-desc  { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6; }
+.modal-btns  { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ══════════════════════════════════════════
+   모바일 (768px 이하) — PC 레이아웃 무관
+══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  header { padding: 0 16px; height: 48px; }
+  .logo-sub { display: none; }
+
+  nav { justify-content: stretch; }
+  .tab-btn { flex: 1; padding: 11px 4px; font-size: 12px; }
+
+  main { padding: 12px; }
+
+  /* 손익계산기: 상하 스택 */
+  .calc-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* 왼쪽 패널 sticky 해제 */
+  .panel-left {
+    position: static;
+    max-height: none;
+  }
+  .panel-left .card { max-height: none; }
+
+  /* 검색 결과 최대 높이 제한 */
+  #search-results { max-height: 240px; }
+
+  /* 구성 아이템 테이블 → 카드형 */
+  .items-table thead { display: none; }
+  .items-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .items-table td { padding: 0; border: none; font-size: 13px; }
+  .col-del {
+    position: absolute;
+    top: 10px; right: 12px;
+    width: auto;
+  }
+  .col-type { grid-column: 1 / -1; }
+  .items-table td[style*="text-align:right"] { text-align: left !important; }
+  .items-table input[type="number"],
+  .items-table input[type="text"] { width: 100%; }
+
+  /* 결과 카드 2x2 */
+  .result-grid { grid-template-columns: 1fr 1fr; }
+  .result-cell { border-right: none; border-bottom: 1px solid var(--border); }
+  .result-cell:nth-child(odd) { border-right: 1px solid var(--border); }
+  .result-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .result-cell-value { font-size: 18px; }
+
+  /* 채널 버튼 */
+  .channel-grid { padding: 12px; gap: 6px; }
+  .channel-btn  { padding: 6px 12px; font-size: 12px; }
+
+  /* 판매가 */
+  .sale-price-row { flex-wrap: wrap; gap: 8px; padding: 12px; }
+  .sale-price-row input { flex: 1; min-width: 120px; }
+
+  /* 저장 */
+  .save-row { flex-wrap: wrap; padding: 12px; }
+  .save-row input { width: 100%; }
+
+  /* 히스토리 헤더 */
+  .quote-header { padding: 12px 14px; gap: 10px; flex-wrap: wrap; }
+  .quote-header-right { gap: 12px; }
+  .quote-name { font-size: 14px; }
+  .quote-stat-value { font-size: 13px; }
+  .quote-stat-label { font-size: 10px; }
+
+  /* 히스토리 서브 테이블 → 카드형 */
+  .items-sub-table thead { display: none; }
+  .items-sub-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 3px;
+  }
+  .items-sub-table td { padding: 0; border: none; font-size: 13px; }
+  .items-sub-table td.num { text-align: left; }
+
+  /* 원가마스터 테이블 가로 스크롤 */
+  .master-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .master-toolbar { flex-wrap: wrap; }
+  .master-toolbar input, .master-toolbar select { width: 100%; }
+
+  /* 토스트 위치 */
+  #toast { bottom: 16px; right: 16px; left: 16px; text-align: center; }
+}
 </style>
 </head>
 <body>
@@ -679,7 +797,7 @@ input[type="number"] { text-align: right; }
       <div id="api-dot"></div>
       <span id="api-label">연결 중...</span>
     </div>
-    <span>v1.1</span>
+    <span>v1.2</span>
   </div>
 </header>
 
@@ -888,6 +1006,18 @@ input[type="number"] { text-align: right; }
 
 <!-- 토스트 -->
 <div id="toast"></div>
+
+<!-- 삭제 확인 모달 -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box">
+    <div class="modal-title">견적 삭제</div>
+    <div class="modal-desc" id="delete-modal-desc"></div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeDeleteModal()">취소</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">삭제</button>
+    </div>
+  </div>
+</div>
 
 <script>
 // ══════════════════════════════════════════════════
@@ -1392,6 +1522,7 @@ function renderHistoryGroups() {
           </table>
           <div class="quote-action-row">
             <button class="btn btn-primary btn-sm" onclick="loadQuoteToCalc(${gi}, event)">손익계산기로 불러오기</button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${gi}, event)">🗑 삭제</button>
           </div>
         </div>
       </div>
@@ -1445,6 +1576,47 @@ function selectChannelByName(name) {
   document.querySelectorAll('.channel-btn').forEach(b => {
     b.classList.toggle('active', b.textContent === name);
   });
+}
+
+// ══════════════════════════════════════════════════
+// 견적 삭제
+// ══════════════════════════════════════════════════
+let _deleteTarget = null;
+
+function openDeleteModal(gi, e) {
+  e.stopPropagation();
+  const g = window._historyGroups[gi];
+  if (!g) return;
+  _deleteTarget = g;
+  document.getElementById('delete-modal-desc').textContent =
+    `"${g.quoteName}" 견적을 삭제할까요?\n시트에서도 함께 삭제되며 복구할 수 없습니다.`;
+  document.getElementById('delete-modal').classList.add('show');
+}
+
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('show');
+  _deleteTarget = null;
+}
+
+async function confirmDelete() {
+  if (!_deleteTarget) return;
+  const g = _deleteTarget;
+  closeDeleteModal();
+  try {
+    showLoading(true);
+    const res = await apiFetch({
+      action:    'deleteHistory',
+      quoteName: g.quoteName,
+      savedAt:   g.savedAt
+    });
+    if (res.ok) {
+      toast(`"${g.quoteName}" 삭제 완료 (${res.deletedCount}행)`, 'success');
+      await refreshHistory();
+    } else {
+      toast('삭제 실패: ' + res.error, 'error');
+    }
+  } catch(e) { toast('삭제 실패', 'error'); }
+  finally { showLoading(false); }
 }
 
 // ══════════════════════════════════════════════════
