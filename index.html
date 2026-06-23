@@ -1078,28 +1078,31 @@ async function saveHistory() {
   if (!calcItems.length) { toast('아이템을 추가하세요', 'error'); return; }
   if (!selectedChannel) { toast('채널을 선택하세요', 'error'); return; }
 
-  const salePrice = Number(document.getElementById('sale-price').value) || 0;
-  const totalCost = calcItems.reduce((s, d) => s + d.cost + d.delivery + d.install, 0);
+  const salePrice  = Number(document.getElementById('sale-price').value) || 0;
+  const totalCost  = calcItems.reduce((s, d) => s + d.cost + d.delivery + d.install, 0);
   const commission = Math.round(salePrice * selectedChannel.rate) + selectedChannel.fixed;
-  const margin = salePrice - totalCost - commission;
+  const margin     = salePrice - totalCost - commission;
   const marginRate = salePrice > 0 ? parseFloat((margin / salePrice * 100).toFixed(2)) : 0;
 
   const items = calcItems.map(item => ({
-    type:       item.type,
-    itemName:   item.itemName,
-    supplier:   item.supplier,
-    cost:       item.cost,
-    delivery:   item.delivery,
-    install:    item.install,
-    salePrice,
-    commission,
-    margin,
-    marginRate
+    type:      item.type,
+    itemName:  item.itemName,
+    supplier:  item.supplier,
+    cost:      item.cost,
+    delivery:  item.delivery,
+    install:   item.install,
+    salePrice, commission, margin, marginRate
   }));
 
   try {
     showLoading(true);
-    const res = await apiPost({ action: 'saveHistory', quoteName, channel: selectedChannel.name, items });
+    // POST 대신 GET으로 저장 (CORS 우회)
+    const res = await apiFetch({
+      action:    'saveHistory',
+      quoteName,
+      channel:   selectedChannel.name,
+      items:     JSON.stringify(items)
+    });
     if (res.ok) {
       toast('견적 저장 완료 (' + res.savedCount + '건)', 'success');
       document.getElementById('quote-name').value = '';
