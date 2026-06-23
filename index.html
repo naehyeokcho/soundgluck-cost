@@ -575,7 +575,7 @@ input[type="number"] { text-align: right; }
   font-size: 13px;
 }
 .items-sub-table th {
-  padding: 9px 20px;
+  padding: 7px 16px;
   text-align: left;
   font-size: 11px;
   font-weight: 600;
@@ -585,7 +585,7 @@ input[type="number"] { text-align: right; }
   white-space: nowrap;
 }
 .items-sub-table td {
-  padding: 10px 20px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
 }
@@ -1275,30 +1275,30 @@ function renderHistoryGroups() {
   const q = document.getElementById('history-search').value.toLowerCase();
   const container = document.getElementById('history-groups');
 
-  // 견적명 기준 그룹핑 (저장일시 최신순)
-  const groups = {};
+  // 견적명+저장일시 기준 그룹핑 — 시트 원본 순서(삽입 순) 유지
+  const groupMap = new Map();
   historyData.forEach(row => {
     const key = row.quoteName + '||' + row.savedAt;
-    if (!groups[key]) {
-      groups[key] = {
-        quoteName: row.quoteName,
-        savedAt:   row.savedAt,
-        channel:   row.channel,
-        salePrice: row.salePrice,
-        commission:row.commission,
-        margin:    row.margin,
-        marginRate:row.marginRate,
-        items:     []
-      };
+    if (!groupMap.has(key)) {
+      groupMap.set(key, {
+        quoteName:  row.quoteName,
+        savedAt:    row.savedAt,
+        channel:    row.channel,
+        salePrice:  row.salePrice,
+        commission: row.commission,
+        margin:     row.margin,
+        marginRate: row.marginRate,
+        items:      []
+      });
     }
-    groups[key].items.push(row);
+    groupMap.get(key).items.push(row);
   });
 
-  let groupArr = Object.values(groups).sort((a, b) =>
+  // Map은 삽입 순 보장 → 최신순 정렬
+  let groupArr = Array.from(groupMap.values()).sort((a, b) =>
     new Date(b.savedAt) - new Date(a.savedAt)
   );
 
-  // 검색 필터
   if (q) {
     groupArr = groupArr.filter(g =>
       g.quoteName.toLowerCase().includes(q) ||
@@ -1315,16 +1315,30 @@ function renderHistoryGroups() {
 
   container.innerHTML = groupArr.map((g, gi) => {
     const marginColor = g.margin >= 0 ? 'var(--green)' : 'var(--red)';
-    const itemsHtml = g.items.map(row => `
-      <tr>
-        <td><span class="badge ${row.rowType==='대표'?'badge-blue':'badge-gray'}">${escHtml(row.rowType||'구성품')}</span></td>
-        <td>${escHtml(row.itemName)}</td>
-        <td style="font-size:12px;color:var(--text-secondary)">${escHtml(row.supplier)}</td>
-        <td class="num">${fmt(row.cost)}</td>
-        <td class="num">${row.delivery ? fmt(row.delivery) : '—'}</td>
-        <td class="num">${row.install  ? fmt(row.install)  : '—'}</td>
-      </tr>
-    `).join('');
+
+    // 시트 구분 컬럼('상품'/'서비스') 기준으로 대표/구성품 판별
+    // 시트 원본 순서 그대로 사용 (첫 번째 상품 행이 대표)
+    let mainFound = false;
+    const itemsHtml = g.items.map(row => {
+      const rowType = row.type || row['구분'] || row.itemType || '';
+      const isMain = !mainFound && rowType === '상품';
+      if (isMain) mainFound = true;
+      const badgeClass = isMain ? 'badge-blue' : 'badge-gray';
+      const badgeLabel = isMain ? '대표' : (rowType || '서비스');
+      return `
+        <tr>
+          <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
+          <td style="font-weight:${isMain?'600':'400'}">${escHtml(row.itemName)}</td>
+          <td>${escHtml(row.supplier)}</td>
+          <td class="num">${fmt(row.cost)}</td>
+          <td class="num">${row.delivery ? fmt(row.delivery) : '—'}</td>
+          <td class="num">${row.install  ? fmt(row.install)  : '—'}</td>
+        </tr>`;
+    }).join('');
+
+    // 대표 상품명 추출 (헤더에 표시)
+    const mainItem = g.items.find(r => (r.type || r['구분'] || r.itemType || '') === '상품');
+    const mainLabel = mainItem ? escHtml(mainItem.itemName) : '';
 
     return `
       <div class="quote-group">
@@ -1334,6 +1348,7 @@ function renderHistoryGroups() {
             <div class="quote-name">${escHtml(g.quoteName)}</div>
             <div class="quote-meta">
               <span class="badge badge-blue">${escHtml(g.channel)}</span>
+              ${mainLabel ? `<span style="font-size:12px;color:var(--text-secondary);font-weight:500">${mainLabel}</span>` : ''}
               <span style="font-size:12px;color:var(--text-muted)">${g.savedAt}</span>
             </div>
           </div>
@@ -1356,7 +1371,7 @@ function renderHistoryGroups() {
           <table class="items-sub-table">
             <thead>
               <tr>
-                <th style="width:70px">구분</th>
+                <th style="width:60px">구분</th>
                 <th>품목명</th>
                 <th>매입처</th>
                 <th style="text-align:right">매입가</th>
@@ -1393,12 +1408,12 @@ function loadQuoteToCalc(gi, e) {
 
   // 아이템 복원
   calcItems = g.items.map(row => ({
-    type:     row.type || '상품',
+    type:     row.type || row.itemType || '상품',
     itemName: row.itemName,
     supplier: row.supplier,
-    cost:     row.cost,
-    delivery: row.delivery,
-    install:  row.install
+    cost:     Number(row.cost)     || 0,
+    delivery: Number(row.delivery) || 0,
+    install:  Number(row.install)  || 0
   }));
 
   // 채널 복원
