@@ -3,22 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SOUNDGLUCK · 원가/손익 툴 v1.0</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>SOUNDGLUCK · COST TUZ v1.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* ── 리셋 & 변수 ──────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #f7f8fa;
+  --bg: #f5f6f8;
   --surface: #ffffff;
-  --border: #e4e6ea;
-  --border-strong: #cdd0d6;
-  --text: #1a1d23;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
+  --border: #e2e5ea;
+  --border-strong: #c8cdd6;
+  --text: #111318;
+  --text-secondary: #5a6070;
+  --text-muted: #9aa0ad;
   --accent: #2563eb;
-  --accent-light: #eff4ff;
+  --accent-light: #eef2ff;
   --accent-hover: #1d4ed8;
   --green: #16a34a;
   --green-light: #f0fdf4;
@@ -26,10 +25,10 @@
   --red-light: #fef2f2;
   --yellow: #d97706;
   --yellow-light: #fffbeb;
-  --radius: 8px;
-  --radius-sm: 5px;
-  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 4px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
 }
 
 body {
@@ -39,43 +38,55 @@ body {
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ── 헤더 ────────────────────────────────────── */
+/* ── 헤더 ── */
 header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 24px;
-  height: 52px;
+  padding: 0 28px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: sticky;
   top: 0;
   z-index: 100;
+  flex-shrink: 0;
 }
 
 .logo {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .12em;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .14em;
   color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.logo span { color: var(--accent); }
+.logo-bracket { color: var(--text-muted); font-weight: 400; }
+.logo-name { color: var(--accent); }
+.logo-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  margin-left: 2px;
+}
 
 .header-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
-
-#api-status {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
+#api-status { display: flex; align-items: center; gap: 5px; }
 #api-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
@@ -85,40 +96,48 @@ header {
 #api-dot.ok  { background: var(--green); }
 #api-dot.err { background: var(--red); }
 
-/* ── 탭 네비 ─────────────────────────────────── */
+/* ── 탭 네비 (가운데 정렬) ── */
 nav {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 24px;
   display: flex;
+  justify-content: center;
   gap: 0;
+  flex-shrink: 0;
 }
 
 .tab-btn {
-  padding: 12px 18px;
+  padding: 14px 28px;
   border: none;
   background: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: color .15s, border-color .15s;
   white-space: nowrap;
+  letter-spacing: .01em;
 }
 .tab-btn:hover { color: var(--text); }
 .tab-btn.active {
   color: var(--accent);
   border-bottom-color: var(--accent);
+  font-weight: 600;
 }
 
-/* ── 레이아웃 ─────────────────────────────────── */
-main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+/* ── 레이아웃 ── */
+main {
+  padding: 20px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
 
-.page { display: none; }
-.page.active { display: block; }
+.page { display: none; flex: 1; }
+.page.active { display: flex; flex-direction: column; }
 
-/* ── 카드 ─────────────────────────────────────── */
+/* ── 카드 ── */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -127,7 +146,7 @@ main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
 }
 
 .card-header {
-  padding: 14px 18px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -136,19 +155,19 @@ main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
 }
 
 .card-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
 }
 
-/* ── 버튼 ─────────────────────────────────────── */
+/* ── 버튼 ── */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   border: none;
@@ -156,49 +175,32 @@ main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
   white-space: nowrap;
 }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-
 .btn-secondary {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border-strong);
 }
 .btn-secondary:hover:not(:disabled) { background: var(--bg); }
-
 .btn-ghost {
   background: transparent;
   color: var(--text-secondary);
   border: 1px solid transparent;
-  padding: 6px 10px;
+  padding: 7px 11px;
 }
 .btn-ghost:hover { background: var(--bg); color: var(--text); }
+.btn-sm { padding: 6px 11px; font-size: 12px; }
 
-.btn-danger { background: var(--red); color: #fff; }
-.btn-danger:hover:not(:disabled) { background: #b91c1c; }
-
-.btn-sm { padding: 5px 10px; font-size: 11px; }
-
-/* ── 폼 요소 ─────────────────────────────────── */
-.form-row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-
-.form-group { display: flex; flex-direction: column; gap: 4px; }
-.form-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
-
+/* ── 폼 요소 ── */
 input[type="text"],
 input[type="number"],
 select {
-  height: 34px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 14px;
   font-family: inherit;
   color: var(--text);
   background: var(--surface);
@@ -208,98 +210,154 @@ select {
 input:focus, select:focus { border-color: var(--accent); }
 input[type="number"] { text-align: right; }
 
-/* ── ══════════════════════════════════════════ ──
+/* ══════════════════════════════════════════
    PAGE 1 · 손익 계산기
-── ══════════════════════════════════════════ ── */
+══════════════════════════════════════════ */
 .calc-layout {
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 16px;
+  grid-template-columns: 360px 1fr;
+  gap: 18px;
   align-items: start;
+  flex: 1;
 }
 
 /* 왼쪽 패널 */
-.panel-left { display: flex; flex-direction: column; gap: 12px; }
+.panel-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: sticky;
+  top: 114px; /* header(56) + nav(58) */
+  max-height: calc(100vh - 130px);
+}
+
+.panel-left .card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 130px);
+}
 
 /* 검색 박스 */
-.search-box { padding: 14px 18px; }
+.search-box {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
 
-.search-input-wrap { position: relative; }
+/* 품목 먼저, 브랜드 후 */
+.filter-cat-row {
+  margin-bottom: 10px;
+}
+.filter-cat-row select {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+  height: 40px;
+}
+
+.filter-brand-row select {
+  width: 100%;
+  font-size: 13px;
+  height: 36px;
+}
+
+.search-input-wrap {
+  position: relative;
+  margin-top: 10px;
+}
 .search-input-wrap input {
   width: 100%;
-  padding-left: 32px;
+  padding-left: 36px;
+  height: 40px;
+  font-size: 14px;
 }
 .search-icon {
   position: absolute;
-  left: 10px; top: 50%;
+  left: 11px; top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 15px;
   pointer-events: none;
 }
 
-.filter-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-.filter-row select { flex: 1; font-size: 12px; }
-
 /* 검색 결과 목록 */
 #search-results {
-  max-height: 320px;
+  flex: 1;
   overflow-y: auto;
+  min-height: 0;
 }
 
 .result-item {
-  padding: 10px 18px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   transition: background .1s;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 .result-item:last-child { border-bottom: none; }
 .result-item:hover { background: var(--accent-light); }
 .result-item:hover .result-add { opacity: 1; }
 
 .result-info { flex: 1; min-width: 0; }
-.result-model { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.result-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-.result-cost { font-size: 12px; font-weight: 600; color: var(--accent); text-align: right; white-space: nowrap; }
-.result-add {
-  font-size: 18px;
+.result-model {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.result-cost {
+  font-size: 13px;
+  font-weight: 600;
   color: var(--accent);
-  margin-left: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.result-delivery {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+}
+.result-add {
+  font-size: 20px;
+  color: var(--accent);
+  margin-left: 6px;
   opacity: 0;
   transition: opacity .15s;
   line-height: 1;
 }
 
 .empty-msg {
-  padding: 32px 18px;
+  padding: 36px 20px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* 오른쪽 패널 */
-.panel-right { display: flex; flex-direction: column; gap: 12px; }
+.panel-right { display: flex; flex-direction: column; gap: 14px; }
 
 /* 채널 선택 */
 .channel-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 14px 18px;
+  gap: 8px;
+  padding: 16px 20px;
 }
 .channel-btn {
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 20px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
@@ -314,67 +372,55 @@ input[type="number"] { text-align: right; }
 
 /* 구성 아이템 테이블 */
 .items-table-wrap { overflow-x: auto; }
-
 .items-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 .items-table th {
-  padding: 8px 10px;
+  padding: 10px 12px;
   text-align: left;
   font-weight: 600;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
   background: var(--bg);
 }
 .items-table td {
-  padding: 8px 10px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
 .items-table tbody tr:last-child td { border-bottom: none; }
 .items-table tbody tr:hover { background: var(--bg); }
-
-.items-table input[type="number"] {
-  width: 90px; height: 28px;
-  font-size: 12px;
-  padding: 0 6px;
-}
-.items-table input[type="text"] {
-  width: 140px; height: 28px;
-  font-size: 12px;
-  padding: 0 6px;
-}
-.items-table select { height: 28px; font-size: 12px; padding: 0 6px; }
-
-.col-del { width: 32px; text-align: center; }
-.col-type { width: 72px; }
-
+.items-table input[type="number"] { width: 96px; height: 32px; font-size: 13px; padding: 0 8px; }
+.items-table input[type="text"]   { width: 148px; height: 32px; font-size: 13px; padding: 0 8px; }
+.items-table select               { height: 32px; font-size: 13px; padding: 0 8px; }
+.col-del { width: 36px; text-align: center; }
+.col-type { width: 80px; }
 .del-btn {
-  width: 24px; height: 24px;
+  width: 26px; height: 26px;
   border-radius: 4px;
   border: none;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 16px;
   display: flex; align-items: center; justify-content: center;
   transition: background .1s, color .1s;
 }
 .del-btn:hover { background: var(--red-light); color: var(--red); }
 
-/* 판매가 + 합계 */
+/* 판매가 */
 .sale-price-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
+  gap: 14px;
+  padding: 16px 20px;
 }
-.sale-price-row label { font-size: 12px; font-weight: 600; white-space: nowrap; }
-.sale-price-row input { width: 160px; font-size: 15px; font-weight: 600; }
+.sale-price-row label { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.sale-price-row input { width: 180px; font-size: 16px; font-weight: 600; height: 42px; }
 
 /* 결과 카드 */
 .result-grid {
@@ -383,121 +429,203 @@ input[type="number"] { text-align: right; }
   gap: 0;
 }
 .result-cell {
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-right: 1px solid var(--border);
 }
 .result-cell:last-child { border-right: none; }
-.result-cell-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
-.result-cell-value { font-size: 20px; font-weight: 700; }
+.result-cell-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.result-cell-value { font-size: 22px; font-weight: 700; }
 .result-cell-value.positive { color: var(--green); }
 .result-cell-value.negative { color: var(--red); }
 .result-cell-value.neutral  { color: var(--text); }
-.result-cell-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.result-cell-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
-/* 저장 영역 */
+/* 저장 */
 .save-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
+  gap: 12px;
+  padding: 16px 20px;
 }
-.save-row input { flex: 1; }
+.save-row label { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.save-row input { flex: 1; height: 40px; font-size: 14px; }
+.save-row .btn-primary { height: 40px; font-size: 14px; padding: 0 20px; }
 
-/* ── ══════════════════════════════════════════ ──
+/* ══════════════════════════════════════════
    PAGE 2 · 원가마스터
-── ══════════════════════════════════════════ ── */
+══════════════════════════════════════════ */
 .master-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
-.master-toolbar input { width: 220px; }
-.master-toolbar select { width: 140px; }
+.master-toolbar input  { width: 240px; }
+.master-toolbar select { width: 160px; }
 
 .master-table-wrap { overflow-x: auto; }
-
 .master-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 .master-table th {
-  padding: 9px 12px;
+  padding: 11px 14px;
   text-align: left;
   font-weight: 600;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 .master-table td {
-  padding: 9px 12px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
+  font-size: 14px;
 }
 .master-table tbody tr:hover { background: var(--accent-light); cursor: pointer; }
 .master-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* ── ══════════════════════════════════════════ ──
+/* ══════════════════════════════════════════
    PAGE 3 · 견적 히스토리
-── ══════════════════════════════════════════ ── */
+══════════════════════════════════════════ */
 .history-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.history-toolbar input { width: 220px; }
+.history-toolbar input { width: 260px; }
 
-.history-table-wrap { overflow-x: auto; }
+/* 견적 그룹 카드 */
+.quote-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
 
-.history-table {
+.quote-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background .1s;
+  user-select: none;
+}
+.quote-header:hover { background: var(--accent-light); }
+
+.quote-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.quote-toggle {
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: transform .2s;
+  flex-shrink: 0;
+}
+.quote-toggle.open { transform: rotate(90deg); }
+
+.quote-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quote-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.quote-header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.quote-stat { text-align: right; }
+.quote-stat-label { font-size: 11px; color: var(--text-muted); }
+.quote-stat-value { font-size: 15px; font-weight: 700; }
+
+.quote-body {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.quote-body.open { display: block; }
+
+.items-sub-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
-.history-table th {
-  padding: 8px 12px;
+.items-sub-table th {
+  padding: 9px 20px;
   text-align: left;
-  font-weight: 600;
   font-size: 11px;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--text-muted);
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
-.history-table td {
-  padding: 8px 12px;
+.items-sub-table td {
+  padding: 10px 20px;
   border-bottom: 1px solid var(--border);
+  font-size: 13px;
 }
-.history-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.history-table tbody tr:hover { background: var(--bg); }
+.items-sub-table tbody tr:last-child td { border-bottom: none; }
+.items-sub-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* ── 배지 ─────────────────────────────────────── */
+.quote-action-row {
+  padding: 12px 20px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+
+/* ── 배지 ── */
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .badge-blue   { background: var(--accent-light); color: var(--accent); }
 .badge-green  { background: var(--green-light);  color: var(--green); }
 .badge-red    { background: var(--red-light);    color: var(--red); }
 .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+.badge-gray   { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
 
-/* ── 로딩 / 토스트 ────────────────────────────── */
+/* ── 로딩 / 토스트 ── */
 .loading-overlay {
   position: fixed; inset: 0;
   background: rgba(255,255,255,.7);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 999;
   display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
 }
 .spinner {
-  width: 32px; height: 32px;
+  width: 34px; height: 34px;
   border: 3px solid var(--border);
   border-top-color: var(--accent);
   border-radius: 50%;
@@ -507,12 +635,12 @@ input[type="number"] { text-align: right; }
 
 #toast {
   position: fixed;
-  bottom: 24px; right: 24px;
+  bottom: 28px; right: 28px;
   background: var(--text);
   color: #fff;
-  padding: 10px 18px;
+  padding: 12px 20px;
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   box-shadow: var(--shadow-md);
   z-index: 1000;
@@ -524,23 +652,34 @@ input[type="number"] { text-align: right; }
 #toast.show { transform: translateY(0); opacity: 1; }
 #toast.success { background: var(--green); }
 #toast.error   { background: var(--red); }
+
+/* ── 히스토리 빈 상태 ── */
+.history-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
 </style>
 </head>
 <body>
 
 <!-- 헤더 -->
 <header>
-  <div class="logo">[<span>SOUNDGLUCK</span>] 원가/손익 툴</div>
+  <div class="logo">
+    <span class="logo-bracket">[</span><span class="logo-name">SOUNDGLUCK</span><span class="logo-bracket">]</span>
+    <span class="logo-sub">COST TUZ</span>
+  </div>
   <div class="header-meta">
     <div id="api-status">
       <div id="api-dot"></div>
       <span id="api-label">연결 중...</span>
     </div>
-    <span>v1.0</span>
+    <span>v1.1</span>
   </div>
 </header>
 
-<!-- 탭 네비 -->
+<!-- 탭 네비 (가운데 정렬) -->
 <nav>
   <button class="tab-btn active" onclick="goPage('calc')">손익 계산기</button>
   <button class="tab-btn" onclick="goPage('master')">원가마스터</button>
@@ -549,9 +688,9 @@ input[type="number"] { text-align: right; }
 
 <main>
 
-<!-- ═══════════════════════════════════════════════
+<!-- ═══════════════════════════════════════
      PAGE 1 · 손익 계산기
-═══════════════════════════════════════════════ -->
+═══════════════════════════════════════ -->
 <div class="page active" id="page-calc">
   <div class="calc-layout">
 
@@ -563,17 +702,22 @@ input[type="number"] { text-align: right; }
           <button class="btn btn-ghost btn-sm" onclick="refreshMaster()">↻ 새로고침</button>
         </div>
         <div class="search-box">
-          <div class="search-input-wrap">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="search-input" placeholder="모델명 또는 브랜드 검색..." oninput="filterResults()">
+          <!-- 1단계: 품목 선택 -->
+          <div class="filter-cat-row">
+            <select id="filter-cat" onchange="onCatChange()">
+              <option value="">전체 품목</option>
+            </select>
           </div>
-          <div class="filter-row">
+          <!-- 2단계: 해당 품목의 브랜드만 -->
+          <div class="filter-brand-row">
             <select id="filter-brand" onchange="filterResults()">
               <option value="">전체 브랜드</option>
             </select>
-            <select id="filter-cat" onchange="filterResults()">
-              <option value="">전체 품목</option>
-            </select>
+          </div>
+          <!-- 검색 -->
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="모델명 검색..." oninput="filterResults()">
           </div>
         </div>
         <div id="search-results">
@@ -588,16 +732,14 @@ input[type="number"] { text-align: right; }
       <!-- 채널 선택 -->
       <div class="card">
         <div class="card-header"><span class="card-title">판매 채널</span></div>
-        <div class="channel-grid" id="channel-grid">
-          <!-- JS 렌더 -->
-        </div>
+        <div class="channel-grid" id="channel-grid"></div>
       </div>
 
       <!-- 구성 아이템 -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">구성 아이템</span>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:8px">
             <button class="btn btn-secondary btn-sm" onclick="addManualItem()">+ 직접 입력</button>
             <button class="btn btn-ghost btn-sm" onclick="clearItems()">초기화</button>
           </div>
@@ -609,15 +751,15 @@ input[type="number"] { text-align: right; }
                 <th class="col-del"></th>
                 <th class="col-type">구분</th>
                 <th style="min-width:160px">품목명</th>
-                <th style="min-width:90px">매입처</th>
-                <th style="width:100px;text-align:right">매입가</th>
-                <th style="width:90px;text-align:right">택배비</th>
-                <th style="width:90px;text-align:right">설치비</th>
+                <th style="min-width:100px">매입처</th>
+                <th style="width:110px;text-align:right">매입가</th>
+                <th style="width:100px;text-align:right">택배비</th>
+                <th style="width:100px;text-align:right">설치비</th>
               </tr>
             </thead>
             <tbody id="items-tbody">
               <tr id="empty-row">
-                <td colspan="7" style="text-align:center;color:var(--text-muted);padding:28px 0;font-size:12px">
+                <td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px 0;font-size:13px">
                   왼쪽에서 제품을 선택하거나 직접 입력하세요
                 </td>
               </tr>
@@ -631,7 +773,7 @@ input[type="number"] { text-align: right; }
         <div class="sale-price-row">
           <label>판매가 (원)</label>
           <input type="number" id="sale-price" placeholder="0" step="1000" oninput="calcResult()">
-          <button class="btn btn-secondary btn-sm" onclick="calcResult()">계산</button>
+          <button class="btn btn-secondary" onclick="calcResult()">계산</button>
         </div>
       </div>
 
@@ -641,7 +783,7 @@ input[type="number"] { text-align: right; }
           <div class="result-cell">
             <div class="result-cell-label">총 원가</div>
             <div class="result-cell-value neutral" id="res-cost">—</div>
-            <div class="result-cell-sub" id="res-cost-detail">매입+택배+설치</div>
+            <div class="result-cell-sub" id="res-cost-detail">매입 + 택배 + 설치</div>
           </div>
           <div class="result-cell">
             <div class="result-cell-label">수수료</div>
@@ -664,8 +806,8 @@ input[type="number"] { text-align: right; }
       <!-- 저장 -->
       <div class="card">
         <div class="save-row">
-          <label style="font-size:12px;font-weight:600;white-space:nowrap">견적명</label>
-          <input type="text" id="quote-name" placeholder="예: 커즈와일 SP7 네이버 견적">
+          <label>견적명</label>
+          <input type="text" id="quote-name" placeholder="예: 삼익 DP500PLUS 풀패키지">
           <button class="btn btn-primary" onclick="saveHistory()">저장</button>
         </div>
       </div>
@@ -674,9 +816,9 @@ input[type="number"] { text-align: right; }
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════
+<!-- ═══════════════════════════════════════
      PAGE 2 · 원가마스터
-═══════════════════════════════════════════════ -->
+═══════════════════════════════════════ -->
 <div class="page" id="page-master">
   <div class="card">
     <div class="card-header">
@@ -704,7 +846,7 @@ input[type="number"] { text-align: right; }
             <th style="text-align:right">택배비</th>
             <th style="text-align:right">설치비</th>
             <th>비고</th>
-            <th style="width:60px"></th>
+            <th style="width:70px"></th>
           </tr>
         </thead>
         <tbody id="master-tbody">
@@ -715,41 +857,21 @@ input[type="number"] { text-align: right; }
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════
+<!-- ═══════════════════════════════════════
      PAGE 3 · 견적 히스토리
-═══════════════════════════════════════════════ -->
+═══════════════════════════════════════ -->
 <div class="page" id="page-history">
-  <div class="card">
+  <div class="card" style="margin-bottom:16px">
     <div class="card-header">
-      <span class="card-title">견적 히스토리</span>
+      <span class="card-title">견적 히스토리 <span id="history-count" style="font-weight:400;color:var(--text-secondary)"></span></span>
       <div class="history-toolbar">
-        <input type="text" id="history-search" placeholder="견적명 또는 품목 검색..." oninput="renderHistoryTable()">
+        <input type="text" id="history-search" placeholder="견적명 또는 품목 검색..." oninput="renderHistoryGroups()">
         <button class="btn btn-secondary btn-sm" onclick="refreshHistory()">↻ 새로고침</button>
       </div>
     </div>
-    <div class="history-table-wrap">
-      <table class="history-table">
-        <thead>
-          <tr>
-            <th>견적명</th>
-            <th>저장일시</th>
-            <th>채널</th>
-            <th>품목명</th>
-            <th>매입처</th>
-            <th style="text-align:right">판매가</th>
-            <th style="text-align:right">매입가</th>
-            <th style="text-align:right">택배비</th>
-            <th style="text-align:right">설치비</th>
-            <th style="text-align:right">수수료</th>
-            <th style="text-align:right">마진</th>
-            <th style="text-align:right">마진율</th>
-          </tr>
-        </thead>
-        <tbody id="history-tbody">
-          <tr><td colspan="12" class="empty-msg">로딩 중...</td></tr>
-        </tbody>
-      </table>
-    </div>
+  </div>
+  <div id="history-groups">
+    <div class="history-empty">로딩 중...</div>
   </div>
 </div>
 
@@ -772,14 +894,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbw8wFEkg1t0UpRPZ7339gyk
 // ══════════════════════════════════════════════════
 // 상태
 // ══════════════════════════════════════════════════
-let masterData  = [];
-let channels    = [];
-let historyData = [];
-let calcItems   = [];
+let masterData      = [];
+let allBrands       = [];
+let allCategories   = [];
+let channels        = [];
+let historyData     = [];   // 원시 행 배열
+let calcItems       = [];
 let selectedChannel = null;
 
 // ══════════════════════════════════════════════════
-// 탭 전환 (requestAnimationFrame 절대 사용 안 함)
+// 탭 전환
 // ══════════════════════════════════════════════════
 const PAGE_RENDERS = {
   calc:    () => {},
@@ -804,15 +928,6 @@ async function apiFetch(params) {
   return res.json();
 }
 
-async function apiPost(body) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  return res.json();
-}
-
 // ══════════════════════════════════════════════════
 // 초기 로드
 // ══════════════════════════════════════════════════
@@ -822,18 +937,17 @@ async function init() {
       apiFetch({ action: 'getMaster' }),
       apiFetch({ action: 'getChannels' })
     ]);
-
     if (mRes.ok) {
-      masterData = mRes.data;
+      masterData    = mRes.data;
+      allBrands     = mRes.brands;
+      allCategories = mRes.categories;
       populateFilters(mRes.brands, mRes.categories);
       renderSearchResults(masterData);
     }
-
     if (cRes.ok) {
       channels = cRes.channels;
       renderChannels();
     }
-
     setApiStatus(true);
   } catch (e) {
     setApiStatus(false);
@@ -842,7 +956,7 @@ async function init() {
 }
 
 function setApiStatus(ok) {
-  document.getElementById('api-dot').className   = ok ? 'ok' : 'err';
+  document.getElementById('api-dot').className    = ok ? 'ok' : 'err';
   document.getElementById('api-label').textContent = ok ? 'API 연결됨' : 'API 오류';
 }
 
@@ -851,9 +965,11 @@ async function refreshMaster() {
     showLoading(true);
     const res = await apiFetch({ action: 'getMaster' });
     if (res.ok) {
-      masterData = res.data;
+      masterData    = res.data;
+      allBrands     = res.brands;
+      allCategories = res.categories;
       populateFilters(res.brands, res.categories);
-      filterResults();
+      onCatChange();
       renderMasterTable();
       toast('원가마스터 새로고침 완료', 'success');
     }
@@ -866,19 +982,19 @@ async function refreshHistory() {
     const res = await apiFetch({ action: 'getHistory' });
     if (res.ok) {
       historyData = res.data;
-      renderHistoryTable();
+      renderHistoryGroups();
     }
   } catch(e) { toast('히스토리 로드 실패', 'error'); }
 }
 
 // ══════════════════════════════════════════════════
-// 필터 드롭다운 채우기
+// 필터 드롭다운
 // ══════════════════════════════════════════════════
 function populateFilters(brands, cats) {
-  const fillSelect = (id, items) => {
+  const fillSelect = (id, items, firstLabel) => {
     const sel = document.getElementById(id);
     const val = sel.value;
-    sel.innerHTML = sel.options[0].outerHTML; // 첫 옵션(전체) 유지
+    sel.innerHTML = `<option value="">${firstLabel}</option>`;
     items.forEach(v => {
       const o = document.createElement('option');
       o.value = o.textContent = v;
@@ -886,17 +1002,44 @@ function populateFilters(brands, cats) {
     });
     sel.value = val;
   };
-  fillSelect('filter-brand', brands);
-  fillSelect('filter-cat',   cats);
-  fillSelect('master-brand-filter', brands);
-  fillSelect('master-cat-filter',   cats);
+  fillSelect('filter-cat',   cats,   '전체 품목');
+  fillSelect('filter-brand', brands, '전체 브랜드');
+  fillSelect('master-brand-filter', brands, '전체 브랜드');
+  fillSelect('master-cat-filter',   cats,   '전체 품목');
+}
+
+/* 품목 선택 시 → 해당 품목에 있는 브랜드만 필터링 */
+function onCatChange() {
+  const cat = document.getElementById('filter-cat').value;
+  const brandSel = document.getElementById('filter-brand');
+  const prevBrand = brandSel.value;
+
+  let brandsForCat;
+  if (!cat) {
+    brandsForCat = allBrands;
+  } else {
+    const set = new Set(masterData.filter(d => d.category === cat).map(d => d.brand));
+    brandsForCat = allBrands.filter(b => set.has(b));
+  }
+
+  brandSel.innerHTML = '<option value="">전체 브랜드</option>';
+  brandsForCat.forEach(b => {
+    const o = document.createElement('option');
+    o.value = o.textContent = b;
+    brandSel.appendChild(o);
+  });
+  // 이전 브랜드 값이 새 목록에 있으면 유지
+  if (brandsForCat.includes(prevBrand)) brandSel.value = prevBrand;
+  else brandSel.value = '';
+
+  filterResults();
 }
 
 // ══════════════════════════════════════════════════
 // 검색 결과
 // ══════════════════════════════════════════════════
 function filterResults() {
-  const q    = document.getElementById('search-input').value.toLowerCase();
+  const q     = document.getElementById('search-input').value.toLowerCase();
   const brand = document.getElementById('filter-brand').value;
   const cat   = document.getElementById('filter-cat').value;
 
@@ -915,15 +1058,15 @@ function renderSearchResults(data) {
     el.innerHTML = '<div class="empty-msg">검색 결과 없음</div>';
     return;
   }
-  el.innerHTML = data.slice(0, 80).map(d => `
-    <div class="result-item" onclick="addItem(${JSON.stringify(d).replace(/"/g, '&quot;')})">
+  el.innerHTML = data.slice(0, 100).map(d => `
+    <div class="result-item" onclick="addItem(${JSON.stringify(d).replace(/"/g,'&quot;')})">
       <div class="result-info">
-        <div class="result-model">${d.model}</div>
-        <div class="result-meta">${d.brand} · ${d.category} · ${d.supplier}</div>
+        <div class="result-model">${escHtml(d.model)}</div>
+        <div class="result-meta">${escHtml(d.brand)} · ${escHtml(d.category)} · ${escHtml(d.supplier)}</div>
       </div>
       <div>
         <div class="result-cost">${fmt(d.cost)}</div>
-        ${d.delivery ? `<div style="font-size:10px;color:var(--text-muted);text-align:right">+${fmt(d.delivery)}</div>` : ''}
+        ${d.delivery ? `<div class="result-delivery">+${fmt(d.delivery)}</div>` : ''}
       </div>
       <div class="result-add">＋</div>
     </div>
@@ -934,10 +1077,9 @@ function renderSearchResults(data) {
 // 채널
 // ══════════════════════════════════════════════════
 function renderChannels() {
-  const el = document.getElementById('channel-grid');
-  el.innerHTML = channels.map(c => `
-    <button class="channel-btn" onclick="selectChannel('${c.name}')">${c.name}</button>
-  `).join('');
+  document.getElementById('channel-grid').innerHTML = channels.map(c =>
+    `<button class="channel-btn" onclick="selectChannel('${escHtml(c.name)}')">${escHtml(c.name)}</button>`
+  ).join('');
 }
 
 function selectChannel(name) {
@@ -949,24 +1091,17 @@ function selectChannel(name) {
 }
 
 // ══════════════════════════════════════════════════
-// 아이템 추가 / 삭제
+// 아이템
 // ══════════════════════════════════════════════════
 function addItem(d) {
-  calcItems.push({
-    type:     '상품',
-    itemName: d.model,
-    supplier: d.supplier,
-    cost:     d.cost,
-    delivery: d.delivery,
-    install:  d.install
-  });
+  calcItems.push({ type:'상품', itemName:d.model, supplier:d.supplier, cost:d.cost, delivery:d.delivery, install:d.install });
   renderItemsTable();
   calcResult();
   toast(d.model + ' 추가됨', 'success');
 }
 
 function addManualItem() {
-  calcItems.push({ type: '상품', itemName: '', supplier: '', cost: 0, delivery: 0, install: 0 });
+  calcItems.push({ type:'상품', itemName:'', supplier:'', cost:0, delivery:0, install:0 });
   renderItemsTable();
 }
 
@@ -983,7 +1118,7 @@ function clearItems() {
 }
 
 function updateItem(idx, field, value) {
-  calcItems[idx][field] = field === 'type' || field === 'itemName' || field === 'supplier'
+  calcItems[idx][field] = (field === 'type' || field === 'itemName' || field === 'supplier')
     ? value : (Number(value) || 0);
   calcResult();
 }
@@ -991,15 +1126,12 @@ function updateItem(idx, field, value) {
 function renderItemsTable() {
   const tbody = document.getElementById('items-tbody');
   if (!calcItems.length) {
-    tbody.innerHTML = `<tr id="empty-row"><td colspan="7" style="text-align:center;color:var(--text-muted);padding:28px 0;font-size:12px">왼쪽에서 제품을 선택하거나 직접 입력하세요</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px 0;font-size:13px">왼쪽에서 제품을 선택하거나 직접 입력하세요</td></tr>`;
     return;
   }
-
   tbody.innerHTML = calcItems.map((item, i) => `
     <tr>
-      <td class="col-del">
-        <button class="del-btn" onclick="removeItem(${i})">×</button>
-      </td>
+      <td class="col-del"><button class="del-btn" onclick="removeItem(${i})">×</button></td>
       <td class="col-type">
         <select onchange="updateItem(${i},'type',this.value)">
           <option ${item.type==='상품'?'selected':''}>상품</option>
@@ -1007,26 +1139,11 @@ function renderItemsTable() {
           <option ${item.type==='기타'?'selected':''}>기타</option>
         </select>
       </td>
-      <td>
-        <input type="text" value="${escHtml(item.itemName)}" placeholder="품목명"
-               onchange="updateItem(${i},'itemName',this.value)">
-      </td>
-      <td>
-        <input type="text" value="${escHtml(item.supplier)}" placeholder="매입처"
-               onchange="updateItem(${i},'supplier',this.value)">
-      </td>
-      <td style="text-align:right">
-        <input type="number" value="${item.cost}" min="0" step="1000"
-               oninput="updateItem(${i},'cost',this.value)">
-      </td>
-      <td style="text-align:right">
-        <input type="number" value="${item.delivery}" min="0" step="500"
-               oninput="updateItem(${i},'delivery',this.value)">
-      </td>
-      <td style="text-align:right">
-        <input type="number" value="${item.install}" min="0" step="1000"
-               oninput="updateItem(${i},'install',this.value)">
-      </td>
+      <td><input type="text" value="${escHtml(item.itemName)}" placeholder="품목명" onchange="updateItem(${i},'itemName',this.value)"></td>
+      <td><input type="text" value="${escHtml(item.supplier)}" placeholder="매입처" onchange="updateItem(${i},'supplier',this.value)"></td>
+      <td style="text-align:right"><input type="number" value="${item.cost}" min="0" step="1000" oninput="updateItem(${i},'cost',this.value)"></td>
+      <td style="text-align:right"><input type="number" value="${item.delivery}" min="0" step="500" oninput="updateItem(${i},'delivery',this.value)"></td>
+      <td style="text-align:right"><input type="number" value="${item.install}" min="0" step="1000" oninput="updateItem(${i},'install',this.value)"></td>
     </tr>
   `).join('');
 }
@@ -1035,15 +1152,13 @@ function renderItemsTable() {
 // 손익 계산
 // ══════════════════════════════════════════════════
 function calcResult() {
-  const salePrice = Number(document.getElementById('sale-price').value) || 0;
-
-  const totalCost     = calcItems.reduce((s, d) => s + d.cost,     0);
-  const totalDelivery = calcItems.reduce((s, d) => s + d.delivery, 0);
-  const totalInstall  = calcItems.reduce((s, d) => s + d.install,  0);
+  const salePrice     = Number(document.getElementById('sale-price').value) || 0;
+  const totalCost     = calcItems.reduce((s,d) => s+d.cost, 0);
+  const totalDelivery = calcItems.reduce((s,d) => s+d.delivery, 0);
+  const totalInstall  = calcItems.reduce((s,d) => s+d.install, 0);
   const totalBase     = totalCost + totalDelivery + totalInstall;
 
-  let commission = 0;
-  let commLabel  = '채널 미선택';
+  let commission = 0, commLabel = '채널 미선택';
   if (selectedChannel && salePrice > 0) {
     commission = Math.round(salePrice * selectedChannel.rate) + selectedChannel.fixed;
     commLabel  = `${selectedChannel.name} ${(selectedChannel.rate*100).toFixed(1)}%${selectedChannel.fixed ? ' + '+fmt(selectedChannel.fixed) : ''}`;
@@ -1052,39 +1167,37 @@ function calcResult() {
   const margin     = salePrice - totalBase - commission;
   const marginRate = salePrice > 0 ? (margin / salePrice * 100) : 0;
 
-  // 결과 렌더
   const setVal = (id, val, cls) => {
     const el = document.getElementById(id);
     el.textContent = val;
     el.className = 'result-cell-value ' + cls;
   };
-
-  setVal('res-cost',       fmt(totalBase),  'neutral');
-  setVal('res-commission', fmt(commission), 'neutral');
-  setVal('res-margin',     salePrice ? fmt(margin) : '—',  margin > 0 ? 'positive' : margin < 0 ? 'negative' : 'neutral');
-  setVal('res-margin-rate', salePrice ? marginRate.toFixed(1) + '%' : '—', margin > 0 ? 'positive' : margin < 0 ? 'negative' : 'neutral');
-
-  document.getElementById('res-cost-detail').textContent =
-    `매입 ${fmt(totalCost)} + 택배 ${fmt(totalDelivery)} + 설치 ${fmt(totalInstall)}`;
+  setVal('res-cost',        fmt(totalBase),   'neutral');
+  setVal('res-commission',  fmt(commission),  'neutral');
+  setVal('res-margin',      salePrice ? fmt(margin) : '—', margin > 0 ? 'positive' : margin < 0 ? 'negative' : 'neutral');
+  setVal('res-margin-rate', salePrice ? marginRate.toFixed(1)+'%' : '—', margin > 0 ? 'positive' : margin < 0 ? 'negative' : 'neutral');
+  document.getElementById('res-cost-detail').textContent = `매입 ${fmt(totalCost)} + 택배 ${fmt(totalDelivery)} + 설치 ${fmt(totalInstall)}`;
   document.getElementById('res-commission-rate').textContent = commLabel;
 }
 
 // ══════════════════════════════════════════════════
-// 히스토리 저장
+// 견적 저장
 // ══════════════════════════════════════════════════
 async function saveHistory() {
   const quoteName = document.getElementById('quote-name').value.trim();
-  if (!quoteName) { toast('견적명을 입력하세요', 'error'); return; }
-  if (!calcItems.length) { toast('아이템을 추가하세요', 'error'); return; }
-  if (!selectedChannel) { toast('채널을 선택하세요', 'error'); return; }
+  if (!quoteName)       { toast('견적명을 입력하세요', 'error'); return; }
+  if (!calcItems.length){ toast('아이템을 추가하세요', 'error'); return; }
+  if (!selectedChannel) { toast('채널을 선택하세요',   'error'); return; }
 
   const salePrice  = Number(document.getElementById('sale-price').value) || 0;
-  const totalCost  = calcItems.reduce((s, d) => s + d.cost + d.delivery + d.install, 0);
+  const totalCost  = calcItems.reduce((s,d) => s+d.cost+d.delivery+d.install, 0);
   const commission = Math.round(salePrice * selectedChannel.rate) + selectedChannel.fixed;
   const margin     = salePrice - totalCost - commission;
-  const marginRate = salePrice > 0 ? parseFloat((margin / salePrice * 100).toFixed(2)) : 0;
+  const marginRate = salePrice > 0 ? parseFloat((margin/salePrice*100).toFixed(2)) : 0;
 
-  const items = calcItems.map(item => ({
+  // 구분: 첫 번째 상품 행 = "대표", 나머지 = "구성품"
+  const items = calcItems.map((item, i) => ({
+    rowType:   i === 0 ? '대표' : '구성품',
     type:      item.type,
     itemName:  item.itemName,
     supplier:  item.supplier,
@@ -1096,7 +1209,6 @@ async function saveHistory() {
 
   try {
     showLoading(true);
-    // POST 대신 GET으로 저장 (CORS 우회)
     const res = await apiFetch({
       action:    'saveHistory',
       quoteName,
@@ -1114,7 +1226,7 @@ async function saveHistory() {
 }
 
 // ══════════════════════════════════════════════════
-// 원가마스터 테이블 렌더
+// 원가마스터 테이블
 // ══════════════════════════════════════════════════
 function renderMasterTable() {
   const q     = document.getElementById('master-search').value.toLowerCase();
@@ -1129,13 +1241,11 @@ function renderMasterTable() {
   });
 
   document.getElementById('master-count').textContent = `(${filtered.length}건)`;
-
   const tbody = document.getElementById('master-tbody');
   if (!filtered.length) {
     tbody.innerHTML = '<tr><td colspan="9" class="empty-msg">검색 결과 없음</td></tr>';
     return;
   }
-
   tbody.innerHTML = filtered.map(d => `
     <tr onclick="quickAddFromMaster(${JSON.stringify(d).replace(/"/g,'&quot;')})">
       <td>${escHtml(d.brand)}</td>
@@ -1145,7 +1255,7 @@ function renderMasterTable() {
       <td class="num">${fmt(d.cost)}</td>
       <td class="num">${d.delivery ? fmt(d.delivery) : '—'}</td>
       <td class="num">${d.install  ? fmt(d.install)  : '—'}</td>
-      <td style="font-size:11px;color:var(--text-muted)">${escHtml(d.note)}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${escHtml(d.note)}</td>
       <td style="text-align:center">
         <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();quickAddFromMaster(${JSON.stringify(d).replace(/"/g,'&quot;')})">+ 추가</button>
       </td>
@@ -1159,36 +1269,158 @@ function quickAddFromMaster(d) {
 }
 
 // ══════════════════════════════════════════════════
-// 히스토리 테이블 렌더
+// 견적 히스토리 — 그룹 카드 렌더
 // ══════════════════════════════════════════════════
-function renderHistoryTable() {
+function renderHistoryGroups() {
   const q = document.getElementById('history-search').value.toLowerCase();
-  const filtered = historyData.filter(d =>
-    !q || d.quoteName.toLowerCase().includes(q) || d.itemName.toLowerCase().includes(q)
+  const container = document.getElementById('history-groups');
+
+  // 견적명 기준 그룹핑 (저장일시 최신순)
+  const groups = {};
+  historyData.forEach(row => {
+    const key = row.quoteName + '||' + row.savedAt;
+    if (!groups[key]) {
+      groups[key] = {
+        quoteName: row.quoteName,
+        savedAt:   row.savedAt,
+        channel:   row.channel,
+        salePrice: row.salePrice,
+        commission:row.commission,
+        margin:    row.margin,
+        marginRate:row.marginRate,
+        items:     []
+      };
+    }
+    groups[key].items.push(row);
+  });
+
+  let groupArr = Object.values(groups).sort((a, b) =>
+    new Date(b.savedAt) - new Date(a.savedAt)
   );
 
-  const tbody = document.getElementById('history-tbody');
-  if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="12" class="empty-msg">히스토리 없음</td></tr>';
+  // 검색 필터
+  if (q) {
+    groupArr = groupArr.filter(g =>
+      g.quoteName.toLowerCase().includes(q) ||
+      g.items.some(r => r.itemName.toLowerCase().includes(q))
+    );
+  }
+
+  document.getElementById('history-count').textContent = `(${groupArr.length}건)`;
+
+  if (!groupArr.length) {
+    container.innerHTML = '<div class="history-empty">저장된 견적이 없습니다</div>';
     return;
   }
 
-  tbody.innerHTML = filtered.map(d => `
-    <tr>
-      <td><strong>${escHtml(d.quoteName)}</strong></td>
-      <td style="font-size:11px;color:var(--text-muted)">${d.savedAt}</td>
-      <td><span class="badge badge-blue">${escHtml(d.channel)}</span></td>
-      <td>${escHtml(d.itemName)}</td>
-      <td style="font-size:11px;color:var(--text-muted)">${escHtml(d.supplier)}</td>
-      <td class="num">${fmt(d.salePrice)}</td>
-      <td class="num">${fmt(d.cost)}</td>
-      <td class="num">${fmt(d.delivery)}</td>
-      <td class="num">${fmt(d.install)}</td>
-      <td class="num">${fmt(d.commission)}</td>
-      <td class="num ${d.margin >= 0 ? 'positive' : 'negative'}" style="color:${d.margin>=0?'var(--green)':'var(--red)'}">${fmt(d.margin)}</td>
-      <td class="num ${d.marginRate >= 0 ? 'positive' : 'negative'}" style="color:${d.marginRate>=0?'var(--green)':'var(--red)'}">${d.marginRate.toFixed(1)}%</td>
-    </tr>
-  `).join('');
+  container.innerHTML = groupArr.map((g, gi) => {
+    const marginColor = g.margin >= 0 ? 'var(--green)' : 'var(--red)';
+    const itemsHtml = g.items.map(row => `
+      <tr>
+        <td><span class="badge ${row.rowType==='대표'?'badge-blue':'badge-gray'}">${escHtml(row.rowType||'구성품')}</span></td>
+        <td>${escHtml(row.itemName)}</td>
+        <td style="font-size:12px;color:var(--text-secondary)">${escHtml(row.supplier)}</td>
+        <td class="num">${fmt(row.cost)}</td>
+        <td class="num">${row.delivery ? fmt(row.delivery) : '—'}</td>
+        <td class="num">${row.install  ? fmt(row.install)  : '—'}</td>
+      </tr>
+    `).join('');
+
+    return `
+      <div class="quote-group">
+        <div class="quote-header" onclick="toggleGroup(${gi})">
+          <div class="quote-toggle" id="toggle-${gi}">▶</div>
+          <div class="quote-header-left">
+            <div class="quote-name">${escHtml(g.quoteName)}</div>
+            <div class="quote-meta">
+              <span class="badge badge-blue">${escHtml(g.channel)}</span>
+              <span style="font-size:12px;color:var(--text-muted)">${g.savedAt}</span>
+            </div>
+          </div>
+          <div class="quote-header-right">
+            <div class="quote-stat">
+              <div class="quote-stat-label">판매가</div>
+              <div class="quote-stat-value">${fmt(g.salePrice)}</div>
+            </div>
+            <div class="quote-stat">
+              <div class="quote-stat-label">마진</div>
+              <div class="quote-stat-value" style="color:${marginColor}">${fmt(g.margin)}</div>
+            </div>
+            <div class="quote-stat">
+              <div class="quote-stat-label">마진율</div>
+              <div class="quote-stat-value" style="color:${marginColor}">${Number(g.marginRate).toFixed(1)}%</div>
+            </div>
+          </div>
+        </div>
+        <div class="quote-body" id="body-${gi}">
+          <table class="items-sub-table">
+            <thead>
+              <tr>
+                <th style="width:70px">구분</th>
+                <th>품목명</th>
+                <th>매입처</th>
+                <th style="text-align:right">매입가</th>
+                <th style="text-align:right">택배비</th>
+                <th style="text-align:right">설치비</th>
+              </tr>
+            </thead>
+            <tbody>${itemsHtml}</tbody>
+          </table>
+          <div class="quote-action-row">
+            <button class="btn btn-primary btn-sm" onclick="loadQuoteToCalc(${gi}, event)">손익계산기로 불러오기</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 그룹 데이터 저장 (불러오기용)
+  window._historyGroups = groupArr;
+}
+
+function toggleGroup(gi) {
+  const body   = document.getElementById('body-' + gi);
+  const toggle = document.getElementById('toggle-' + gi);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  toggle.classList.toggle('open', !isOpen);
+}
+
+function loadQuoteToCalc(gi, e) {
+  e.stopPropagation();
+  const g = window._historyGroups[gi];
+  if (!g) return;
+
+  // 아이템 복원
+  calcItems = g.items.map(row => ({
+    type:     row.type || '상품',
+    itemName: row.itemName,
+    supplier: row.supplier,
+    cost:     row.cost,
+    delivery: row.delivery,
+    install:  row.install
+  }));
+
+  // 채널 복원
+  selectChannelByName(g.channel);
+
+  // 판매가 복원
+  document.getElementById('sale-price').value = g.salePrice;
+
+  // 견적명 복원
+  document.getElementById('quote-name').value = g.quoteName;
+
+  renderItemsTable();
+  calcResult();
+  goPage('calc');
+  toast(g.quoteName + ' 불러오기 완료', 'success');
+}
+
+function selectChannelByName(name) {
+  selectedChannel = channels.find(c => c.name === name) || null;
+  document.querySelectorAll('.channel-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === name);
+  });
 }
 
 // ══════════════════════════════════════════════════
@@ -1216,9 +1448,7 @@ function showLoading(v) {
   document.getElementById('loading').style.display = v ? 'flex' : 'none';
 }
 
-// ══════════════════════════════════════════════════
 // 시작
-// ══════════════════════════════════════════════════
 init();
 </script>
 </body>
