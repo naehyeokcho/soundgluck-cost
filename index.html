@@ -575,7 +575,7 @@ input[type="number"] { text-align: right; }
   font-size: 13px;
 }
 .items-sub-table th {
-  padding: 7px 16px;
+  padding: 6px 14px;
   text-align: left;
   font-size: 11px;
   font-weight: 600;
@@ -585,9 +585,11 @@ input[type="number"] { text-align: right; }
   white-space: nowrap;
 }
 .items-sub-table td {
-  padding: 7px 16px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 .items-sub-table tbody tr:last-child td { border-bottom: none; }
 .items-sub-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -602,12 +604,14 @@ input[type="number"] { text-align: right; }
 
 /* ── 배지 ── */
 .badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
+  display: inline-block;
+  padding: 2px 8px;
   border-radius: 12px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
+  vertical-align: middle;
+  line-height: 1.6;
 }
 .badge-blue   { background: var(--accent-light); color: var(--accent); }
 .badge-green  { background: var(--green-light);  color: var(--green); }
@@ -1094,14 +1098,14 @@ function selectChannel(name) {
 // 아이템
 // ══════════════════════════════════════════════════
 function addItem(d) {
-  calcItems.push({ type:'상품', itemName:d.model, supplier:d.supplier, cost:d.cost, delivery:d.delivery, install:d.install });
+  calcItems.push({ type:'상품', itemName:d.model, brand:d.brand||'', category:d.category||'', supplier:d.supplier, cost:d.cost, delivery:d.delivery, install:d.install });
   renderItemsTable();
   calcResult();
   toast(d.model + ' 추가됨', 'success');
 }
 
 function addManualItem() {
-  calcItems.push({ type:'상품', itemName:'', supplier:'', cost:0, delivery:0, install:0 });
+  calcItems.push({ type:'상품', itemName:'', brand:'', category:'', supplier:'', cost:0, delivery:0, install:0 });
   renderItemsTable();
 }
 
@@ -1195,11 +1199,12 @@ async function saveHistory() {
   const margin     = salePrice - totalCost - commission;
   const marginRate = salePrice > 0 ? parseFloat((margin/salePrice*100).toFixed(2)) : 0;
 
-  // 구분: 첫 번째 상품 행 = "대표", 나머지 = "구성품"
   const items = calcItems.map((item, i) => ({
     rowType:   i === 0 ? '대표' : '구성품',
     type:      item.type,
     itemName:  item.itemName,
+    brand:     item.brand    || '',
+    category:  item.category || '',
     supplier:  item.supplier,
     cost:      item.cost,
     delivery:  item.delivery,
@@ -1329,7 +1334,9 @@ function renderHistoryGroups() {
         <tr>
           <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
           <td style="font-weight:${isMain?'600':'400'}">${escHtml(row.itemName)}</td>
-          <td>${escHtml(row.supplier)}</td>
+          <td style="color:var(--text-secondary)">${escHtml(row.brand || '—')}</td>
+          <td style="color:var(--text-secondary)">${escHtml(row.category || '—')}</td>
+          <td style="color:var(--text-secondary)">${escHtml(row.supplier)}</td>
           <td class="num">${fmt(row.cost)}</td>
           <td class="num">${row.delivery ? fmt(row.delivery) : '—'}</td>
           <td class="num">${row.install  ? fmt(row.install)  : '—'}</td>
@@ -1371,8 +1378,10 @@ function renderHistoryGroups() {
           <table class="items-sub-table">
             <thead>
               <tr>
-                <th style="width:60px">구분</th>
+                <th style="width:55px">구분</th>
                 <th>품목명</th>
+                <th>브랜드</th>
+                <th>품목</th>
                 <th>매입처</th>
                 <th style="text-align:right">매입가</th>
                 <th style="text-align:right">택배비</th>
